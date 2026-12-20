@@ -1,0 +1,2668 @@
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Maths_R">
+  <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js")); }</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maths_R" />
+  <title>Maths_R - Cartoon Math Battle</title>
+  <style>
+    :root {
+      --sky-top: #38bdf8;
+      --sky-mid: #7dd3fc;
+      --sky-bot: #e0f2fe;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --p1-color: #2563eb;
+      --p1-light: #dbeafe;
+      --p1-dark: #1d4ed8;
+      --p2-color: #ef4444;
+      --p2-light: #fee2e2;
+      --p2-dark: #dc2626;
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --orange: #f97316;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 20px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+      --font-ui: "Fredoka", "Nunito", "Rounded Mplus 1c", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      color: var(--text);
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef9c3 100%);
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== TOP BAR ==================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--primary-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-pill {
+      background: var(--yellow);
+      color: #713f12;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid #ca8a04;
+    }
+
+    .icon-btn {
+      border: 2px solid rgba(15, 23, 42, 0.12);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+      transition: transform 0.1s;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+    }
+
+    /* ==================== HOME / SETUP SCREEN ==================== */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border: 3px solid #38bdf8;
+      border-radius: 26px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-logo-wrap {
+      width: 170px;
+      flex-shrink: 0;
+    }
+
+    .hero-logo-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(2, 132, 199, 0.18));
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 230px;
+      text-align: left;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.05;
+      text-shadow: 2px 2px 0 #bae6fd;
+    }
+
+    .hero-title span {
+      color: #ef4444;
+    }
+
+    .hero-sub {
+      margin: 6px 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 16px;
+      gap: 4px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Setup Grid */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .setup-grid {
+        grid-template-columns: 1fr 1.15fr;
+        align-items: start;
+      }
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Fighter Setup Cards */
+    .fighters-setup {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .fighters-setup {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fighter-setup-box {
+      border-radius: 18px;
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    .fighter-setup-box.p1-box {
+      border-color: #93c5fd;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    }
+
+    .fighter-setup-box.p2-box {
+      border-color: #fca5a5;
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+    }
+
+    .setup-badge {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .p1-box .setup-badge { background: var(--p1-color); color: #fff; }
+    .p2-box .setup-badge { background: var(--p2-color); color: #fff; }
+
+    .avatar-preview-wrap {
+      width: 96px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .name-input {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      font-family: var(--font-ui);
+    }
+
+    .name-input:focus {
+      border-color: var(--primary);
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-upload {
+      flex: 1;
+      border: 2px solid var(--primary);
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-remove-photo {
+      border: 2px solid #fca5a5;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cpu-options {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .mini-select {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    /* Math Settings */
+    .setting-group {
+      margin-bottom: 12px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .ops-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .op-chip {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .op-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .op-chip span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 900;
+      font-size: 18px;
+      color: #475569;
+      transition: all 0.12s;
+    }
+
+    .op-chip span small {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .op-chip input:checked + span {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      box-shadow: 0 3px 0 #7dd3fc;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      border-color: var(--orange);
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .range-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    @media (max-width: 480px) {
+      .range-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .range-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .range-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-inputs input[type="number"] {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .bottom-settings-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .bottom-settings-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Big Start Button */
+    .start-btn {
+      width: 100%;
+      border: none;
+      border-radius: 22px;
+      padding: 16px 24px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 7px 0 #15803d, 0 12px 24px rgba(22, 163, 74, 0.35);
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .start-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #15803d, 0 6px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    /* ==================== BATTLE ARENA SCREEN ==================== */
+    .arena-screen {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    /* HP HUD */
+    .hud-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .hp-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .hp-block.right {
+      align-items: flex-end;
+    }
+
+    .hp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .hp-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hp-hits {
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    .p1-hits { background: var(--p1-light); color: var(--p1-dark); }
+    .p2-hits { background: var(--p2-light); color: var(--p2-dark); }
+
+    .hp-segments {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+      height: 14px;
+    }
+
+    .hp-seg {
+      flex: 1;
+      border-radius: 4px;
+      background: #e2e8f0;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      transition: background 0.25s, transform 0.25s;
+    }
+
+    .hp-seg.filled-p1 {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    }
+
+    .hp-seg.filled-p2 {
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+    }
+
+    .vs-badge {
+      background: var(--yellow);
+      color: #713f12;
+      border: 2.5px solid #ca8a04;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #ca8a04;
+    }
+
+    /* Central Battle Stage */
+    .battle-stage {
+      position: relative;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 58%, #86efac 58%, #4ade80 100%);
+      border: 3px solid #0284c7;
+      border-radius: 24px;
+      padding: 12px 14px 16px;
+      min-height: 255px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    /* Decorative clouds */
+    .stage-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .cloud-1 { width: 70px; height: 22px; top: 18px; left: 12%; }
+    .cloud-2 { width: 95px; height: 26px; top: 30px; right: 14%; }
+
+    /* Question Banner & Timer */
+    .question-banner {
+      position: relative;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid #f59e0b;
+      border-radius: 18px;
+      padding: 8px 14px 10px;
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    .question-text {
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 1px;
+      line-height: 1.15;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #84cc16);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .timer-fill.warn { background: linear-gradient(90deg, #facc15, #f97316); }
+    .timer-fill.danger { background: linear-gradient(90deg, #f97316, #ef4444); }
+
+    .round-feedback {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      z-index: 25;
+      background: #fef08a;
+      color: #9a3412;
+      border: 3px solid #ea580c;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+
+    .round-feedback.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Fighters Row */
+    .fighters-row {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 6px 6% 0;
+      margin-top: 8px;
+      min-height: 150px;
+    }
+
+    .fighter-slot {
+      position: relative;
+      width: 135px;
+      height: 150px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 480px) {
+      .fighter-slot {
+        width: 112px;
+        height: 130px;
+      }
+      .fighters-row {
+        padding: 4px 2% 0;
+      }
+    }
+
+    .fighter-rig {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-origin: bottom center;
+    }
+
+    .fighter-rig svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Attack & Hit Animations */
+    @keyframes lungeRight {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(65%) scale(1.08) rotate(6deg); }
+      55% { transform: translateX(58%) scale(1.05) rotate(-4deg); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes lungeLeft {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(-65%) scale(1.08) rotate(-6deg); }
+      55% { transform: translateX(-58%) scale(1.05) rotate(4deg); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes hitShake {
+      0% { transform: translate(0, 0) scale(1, 1); }
+      15% { transform: translate(-10px, -4px) scale(1.14, 0.84) rotate(-8deg); }
+      35% { transform: translate(10px, 3px) scale(0.9, 1.1) rotate(8deg); }
+      55% { transform: translate(-8px, -2px) scale(1.06, 0.92) rotate(-5deg); }
+      75% { transform: translate(6px, 2px) scale(0.96, 1.04) rotate(4deg); }
+      100% { transform: translate(0, 0) scale(1, 1); }
+    }
+
+    @keyframes hammerSwing {
+      0% { transform: rotate(0deg); }
+      35% { transform: rotate(-55deg); }
+      60% { transform: rotate(70deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes spinStars {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatGhost {
+      0% { transform: translateY(0px) scale(0.85); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translateY(-48px) scale(1.05); opacity: 0.85; }
+    }
+
+    @keyframes popComic {
+      0% { transform: translate(-50%, 0) scale(0.3) rotate(-12deg); opacity: 0; }
+      30% { transform: translate(-50%, -18px) scale(1.18) rotate(5deg); opacity: 1; }
+      80% { transform: translate(-50%, -26px) scale(1) rotate(-3deg); opacity: 1; }
+      100% { transform: translate(-50%, -36px) scale(0.8) rotate(0deg); opacity: 0; }
+    }
+
+    .fighter-slot.attacking-right {
+      z-index: 20;
+      animation: lungeRight 0.52s ease-in-out;
+    }
+
+    .fighter-slot.attacking-left {
+      z-index: 20;
+      animation: lungeLeft 0.52s ease-in-out;
+    }
+
+    .fighter-slot.attacking-right .hammer-arm,
+    .fighter-slot.attacking-left .hammer-arm {
+      animation: hammerSwing 0.48s ease-in-out;
+    }
+
+    .fighter-slot.is-hit .fighter-rig {
+      animation: hitShake 0.48s ease-in-out;
+    }
+
+    .fighter-slot.is-hit .hit-flash {
+      opacity: 0.65 !important;
+    }
+
+    .fighter-slot.is-hit .pain-burst {
+      opacity: 1 !important;
+    }
+
+    /* K.O. / Defeated State */
+    .fighter-slot.is-ko .fighter-rig {
+      transform: translateY(22px) rotate(-84deg);
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fighter-slot.right-side.is-ko .fighter-rig {
+      transform: translateY(22px) rotate(84deg);
+    }
+
+    .fighter-slot.is-ko .head-group {
+      filter: grayscale(100%) contrast(1.05) brightness(1.08);
+    }
+
+    .fighter-slot.is-ko .ko-overlay {
+      opacity: 1 !important;
+    }
+
+    .ko-ghost {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      margin-left: -22px;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 22;
+    }
+
+    .fighter-slot.is-ko .ko-ghost {
+      animation: floatGhost 2.2s ease-in-out infinite alternate;
+    }
+
+    .comic-word {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      z-index: 30;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fef08a;
+      -webkit-text-stroke: 1.5px #b91c1c;
+      text-shadow: 2px 3px 0 #7f1d1d;
+      pointer-events: none;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    .comic-word.pop {
+      animation: popComic 0.72s ease-out forwards;
+    }
+
+    .dizzy-halo {
+      transform-origin: 70px 18px;
+      animation: spinStars 2.4s linear infinite;
+    }
+
+    /* ==================== CONTROL DECK ==================== */
+    .control-deck {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .control-deck.two-player {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .player-pad {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: opacity 0.15s;
+    }
+
+    .player-pad.p1-pad {
+      border-color: #60a5fa;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    }
+
+    .player-pad.p2-pad {
+      border-color: #f87171;
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+    }
+
+    .pad-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .p1-pad .pad-header { color: var(--p1-dark); }
+    .p2-pad .pad-header { color: var(--p2-dark); }
+
+    .key-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 4-Choice Grid */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 16px 8px;
+      font-size: clamp(20px, 3.8vw, 28px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #cbd5e1;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.1s;
+      position: relative;
+    }
+
+    .p1-pad .choice-btn {
+      border-color: #93c5fd;
+      box-shadow: 0 5px 0 #93c5fd;
+    }
+
+    .p2-pad .choice-btn {
+      border-color: #fca5a5;
+      box-shadow: 0 5px 0 #fca5a5;
+    }
+
+    .choice-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #94a3b8;
+    }
+
+    .choice-btn.correct-flash {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+      color: #15803d !important;
+    }
+
+    .choice-btn.wrong-flash {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      color: #b91c1c !important;
+    }
+
+    /* Numpad */
+    .numpad-display {
+      width: 100%;
+      min-height: 44px;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .num-btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 4px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .num-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .num-btn.clear-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+      font-size: 15px;
+    }
+
+    .num-btn.neg-btn {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #fde047;
+      font-size: 18px;
+    }
+
+    .num-btn.submit-btn {
+      grid-column: span 3;
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green-dark);
+      box-shadow: 0 4px 0 var(--green-dark);
+      font-size: 16px;
+      padding: 12px;
+    }
+
+    /* Locked Penalty Overlay (2P Wrong Answer) */
+    .pad-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 17px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fef08a;
+      font-weight: 900;
+      font-size: 18px;
+      z-index: 15;
+      backdrop-filter: blur(2px);
+    }
+
+    /* ==================== K.O. VICTORY MODAL ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 4px solid var(--yellow);
+      border-radius: 28px;
+      padding: 22px 20px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .ko-banner {
+      display: inline-block;
+      background: #ef4444;
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      margin: 0 0 12px;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .modal-portraits {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin: 10px 0 16px;
+    }
+
+    .portrait-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .portrait-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid var(--yellow);
+      overflow: hidden;
+      background: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .portrait-circle.loser {
+      border-color: #94a3b8;
+      filter: grayscale(100%);
+      opacity: 0.78;
+    }
+
+    .portrait-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-rematch {
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      background: var(--green);
+      box-shadow: 0 4px 0 var(--green-dark);
+      cursor: pointer;
+    }
+
+    .btn-settings {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+      background: #f1f5f9;
+      box-shadow: 0 4px 0 #cbd5e1;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="top-bar">
+      <div class="brand-mini">
+        <span>Maths_R</span>
+        <span class="brand-pill">BONK EDITION</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="btn-back-setup" class="icon-btn hidden" type="button">⬅ Setup</button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle Sound">🔊 Sound On</button>
+      </div>
+    </header>
+
+    <!-- ==================== 1. HOME / SETUP SCREEN ==================== -->
+    <main id="setup-screen">
+      <!-- Hero with Custom Inline SVG Logo -->
+      <section class="hero-card">
+        <div class="hero-logo-wrap" aria-label="Maths_R Mascot Logo">
+          <svg viewBox="0 0 240 165" xmlns="http://www.w3.org/2000/svg">
+            <!-- Rounded Comic Frame -->
+            <rect x="6" y="10" width="228" height="148" rx="24" fill="#e0f2fe" stroke="#0284c7" stroke-width="5"/>
+            <path d="M12 118 Q120 105 228 118 L228 134 Q228 153 209 153 L31 153 Q12 153 12 134 Z" fill="#86efac"/>
+            <!-- Speed lines -->
+            <line x1="108" y1="68" x2="132" y2="62" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="112" y1="84" x2="136" y2="84" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="106" y1="102" x2="128" y2="108" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+
+            <!-- Left Character: Cheerful Girl with Bow Headpiece & "R" Dress -->
+            <g transform="translate(18, 18)">
+              <!-- Bow Headpiece -->
+              <rect x="26" y="4" width="38" height="24" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+              <path d="M45 16 L32 8 M45 16 L58 8 M45 16 L35 24 M45 16 L55 24" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="45" cy="16" r="4" fill="#ef4444"/>
+              <!-- Head -->
+              <circle cx="45" cy="48" r="24" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
+              <!-- Hair bangs -->
+              <path d="M22 44 Q32 22 45 26 Q58 22 68 44 Q56 32 45 36 Q34 32 22 44 Z" fill="#1e293b"/>
+              <!-- Cheerful face -->
+              <circle cx="38" cy="48" r="2.6" fill="#1e293b"/>
+              <circle cx="52" cy="48" r="2.6" fill="#1e293b"/>
+              <path d="M39 57 Q45 63 51 57" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="32" cy="54" r="3" fill="#fca5a5" opacity="0.7"/>
+              <circle cx="58" cy="54" r="3" fill="#fca5a5" opacity="0.7"/>
+              <!-- Dress with Bold "R" -->
+              <path d="M34 72 L56 72 L66 116 L24 116 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+              <text x="45" y="105" text-anchor="middle" font-size="26" font-weight="900" fill="#fef08a" stroke="#1e3a8a" stroke-width="1">R</text>
+              <!-- Legs -->
+              <line x1="37" y1="116" x2="33" y2="132" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="53" y1="116" x2="57" y2="132" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Arms holding Toy Hammer -->
+              <line x1="56" y1="84" x2="86" y2="66" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="58" y1="94" x2="84" y2="74" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Toy Hammer -->
+              <line x1="84" y1="86" x2="90" y2="38" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+              <rect x="70" y="20" width="38" height="22" rx="8" fill="#ef4444" stroke="#1e293b" stroke-width="3" transform="rotate(14 89 31)"/>
+              <rect x="74" y="24" width="8" height="14" rx="3" fill="#fef08a" transform="rotate(14 89 31)"/>
+              <rect x="96" y="24" width="8" height="14" rx="3" fill="#fef08a" transform="rotate(14 89 31)"/>
+            </g>
+
+            <!-- Impact Starburst -->
+            <polygon points="130,36 136,47 148,43 141,53 151,61 138,61 135,73 128,62 116,65 123,54 114,45 126,47" fill="#facc15" stroke="#ea580c" stroke-width="2"/>
+
+            <!-- Right Character: Shocked Kid with Comical Head Bump -->
+            <g transform="translate(138, 22)">
+              <!-- Big Cartoon Bump -->
+              <path d="M30 24 Q40 -12 50 24 Z" fill="#f87171" stroke="#991b1b" stroke-width="3"/>
+              <ellipse cx="40" cy="10" rx="4" ry="7" fill="#fca5a5" opacity="0.8"/>
+              <!-- Head -->
+              <circle cx="40" cy="46" r="22" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
+              <!-- Hair -->
+              <path d="M19 42 Q30 20 40 24 Q50 20 61 42 Q50 30 40 34 Q30 30 19 42 Z" fill="#334155"/>
+              <!-- Shocked Face -->
+              <line x1="33" y1="42" x2="33" y2="49" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              <line x1="47" y1="42" x2="47" y2="49" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="40" cy="58" rx="5.5" ry="7" fill="#ef4444" stroke="#1e293b" stroke-width="2.5"/>
+              <!-- Body -->
+              <rect x="29" y="68" width="22" height="38" rx="8" fill="#fb923c" stroke="#1e293b" stroke-width="3.5"/>
+              <!-- Flailing Arms & Legs -->
+              <line x1="29" y1="80" x2="10" y2="86" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="51" y1="80" x2="68" y2="74" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M34 106 L28 122 L38 126" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M46 106 L52 120 L62 116" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-text">
+          <h1 class="hero-title">Maths<span>_R</span></h1>
+          <p class="hero-sub">Answer fast, swing the toy hammer &amp; land 10 bonks for a comical K.O.! Upload your own photo to jump into the arena.</p>
+          <div class="mode-switch" role="group" aria-label="Game Mode">
+            <button id="mode-1p" type="button" class="mode-btn active">🤖 1 Player vs CPU</button>
+            <button id="mode-2p" type="button" class="mode-btn">⚡ 2 Players Battle</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Setup Grid: Fighters + Math Settings -->
+      <div class="setup-grid">
+        <!-- Fighters Panel -->
+        <section class="panel-card">
+          <h2 class="panel-title">🎭 Fighters &amp; Photo Upload</h2>
+          <div class="fighters-setup">
+            <!-- Player 1 -->
+            <div class="fighter-setup-box p1-box">
+              <span class="setup-badge">Player 1</span>
+              <div id="preview-p1" class="avatar-preview-wrap"></div>
+              <input id="p1-name" class="name-input" type="text" value="Player 1" maxlength="14" aria-label="Player 1 Name" />
+              <div class="photo-actions">
+                <label class="btn-upload">
+                  📷 Photo
+                  <input id="p1-photo-input" type="file" accept="image/*" style="display:none;" />
+                </label>
+                <button id="p1-photo-remove" type="button" class="btn-remove-photo hidden" title="Remove Photo">✕</button>
+              </div>
+            </div>
+
+            <!-- Player 2 / CPU -->
+            <div class="fighter-setup-box p2-box">
+              <span id="p2-setup-badge" class="setup-badge">Computer</span>
+              <div id="preview-p2" class="avatar-preview-wrap"></div>
+              <input id="p2-name" class="name-input" type="text" value="Robo-Math" maxlength="14" aria-label="Opponent Name" />
+              <div class="photo-actions">
+                <label class="btn-upload">
+                  📷 Photo
+                  <input id="p2-photo-input" type="file" accept="image/*" style="display:none;" />
+                </label>
+                <button id="p2-photo-remove" type="button" class="btn-remove-photo hidden" title="Remove Photo">✕</button>
+              </div>
+
+              <!-- CPU-only controls -->
+              <div id="cpu-options" class="cpu-options">
+                <select id="cpu-avatar-preset" class="mini-select" aria-label="CPU Avatar">
+                  <option value="robo">🤖 Robo-Math</option>
+                  <option value="boss">😠 Grumpy Boss</option>
+                  <option value="rival">😜 Cheeky Rival</option>
+                </select>
+                <select id="cpu-speed" class="mini-select" aria-label="CPU Speed">
+                  <option value="easy">AI: Easy (Relaxed)</option>
+                  <option value="normal" selected>AI: Normal</option>
+                  <option value="hard">AI: Hard (Fast!)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Math Settings Panel -->
+        <section class="panel-card">
+          <h2 class="panel-title">🧮 Math Battle Settings</h2>
+
+          <div class="setting-group">
+            <span class="setting-label">Operations (Pick at least 1)</span>
+            <div class="ops-row">
+              <label class="op-chip">
+                <input type="checkbox" id="op-add" checked />
+                <span>+<small>Add</small></span>
+              </label>
+              <label class="op-chip">
+                <input type="checkbox" id="op-sub" checked />
+                <span>−<small>Sub</small></span>
+              </label>
+              <label class="op-chip">
+                <input type="checkbox" id="op-mul" checked />
+                <span>×<small>Mul</small></span>
+              </label>
+              <label class="op-chip">
+                <input type="checkbox" id="op-div" />
+                <span>÷<small>Div</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-label">Difficulty Preset &amp; Number Ranges</span>
+            <div class="preset-row">
+              <button type="button" class="pill-btn" data-preset="junior">Junior (1–10)</button>
+              <button type="button" class="pill-btn active" data-preset="primary">Primary (1–20 / 12×12)</button>
+              <button type="button" class="pill-btn" data-preset="challenge">Challenge (1–100)</button>
+              <button type="button" class="pill-btn" data-preset="custom">Custom</button>
+            </div>
+
+            <div class="range-grid">
+              <div class="range-box">
+                <label>Add / Sub Range (0–999)</label>
+                <div class="range-inputs">
+                  <input id="add-min" type="number" min="0" max="999" value="1" />
+                  <span>to</span>
+                  <input id="add-max" type="number" min="1" max="999" value="20" />
+                </div>
+                <label class="checkbox-inline">
+                  <input id="allow-neg" type="checkbox" />
+                  Allow negative answers
+                </label>
+              </div>
+              <div class="range-box">
+                <label>Mul / Div Table (1–50)</label>
+                <div class="range-inputs">
+                  <input id="mul-min" type="number" min="1" max="50" value="1" />
+                  <span>to</span>
+                  <input id="mul-max" type="number" min="1" max="50" value="12" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-settings-row">
+            <div>
+              <span class="setting-label">Time / Question</span>
+              <select id="time-limit" class="mini-select">
+                <option value="3">3 seconds</option>
+                <option value="5">5 seconds</option>
+                <option value="8">8 seconds</option>
+                <option value="10" selected>10 seconds</option>
+                <option value="15">15 seconds</option>
+                <option value="20">20 seconds</option>
+                <option value="30">30 seconds</option>
+              </select>
+            </div>
+            <div>
+              <span class="setting-label">Beats to K.O.</span>
+              <select id="max-hits" class="mini-select">
+                <option value="5">5 Beats</option>
+                <option value="10" selected>10 Beats</option>
+                <option value="15">15 Beats</option>
+                <option value="20">20 Beats</option>
+              </select>
+            </div>
+            <div>
+              <span class="setting-label">Input Style</span>
+              <select id="input-mode" class="mini-select">
+                <option value="choice" selected>4 Multiple Choice</option>
+                <option value="numpad">Number Pad</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <button id="btn-start" type="button" class="start-btn">🔨 START BATTLE!</button>
+    </main>
+
+    <!-- ==================== 2. BATTLE ARENA SCREEN ==================== -->
+    <section id="arena-screen" class="arena-screen hidden">
+      <!-- HP Bars HUD -->
+      <div class="hud-row">
+        <div class="hp-block">
+          <div class="hp-header">
+            <span id="hud-p1-name" class="hp-name">Player 1</span>
+            <span id="hud-p1-hits" class="hp-hits p1-hits">Hits: 0/10</span>
+          </div>
+          <div id="hud-p1-hp" class="hp-segments"></div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="hp-block right">
+          <div class="hp-header">
+            <span id="hud-p2-hits" class="hp-hits p2-hits">Hits: 0/10</span>
+            <span id="hud-p2-name" class="hp-name">Robo-Math</span>
+          </div>
+          <div id="hud-p2-hp" class="hp-segments"></div>
+        </div>
+      </div>
+
+      <!-- Central Stage -->
+      <div class="battle-stage">
+        <div class="stage-cloud cloud-1"></div>
+        <div class="stage-cloud cloud-2"></div>
+
+        <!-- Question + Timer -->
+        <div class="question-banner">
+          <div id="question-text" class="question-text">7 × 8 = ?</div>
+          <div class="timer-track">
+            <div id="timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+
+        <div id="round-feedback" class="round-feedback">BONK!</div>
+
+        <!-- Fighters -->
+        <div class="fighters-row">
+          <div id="fighter-p1" class="fighter-slot left-side">
+            <div id="comic-p1" class="comic-word">OUCH!</div>
+            <div class="ko-ghost" aria-hidden="true">
+              <svg viewBox="0 0 50 50"><path d="M12 38 L12 22 A13 13 0 0 1 38 22 L38 38 L32 33 L25 39 L18 33 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/><circle cx="20" cy="21" r="2.2" fill="#334155"/><circle cx="30" cy="21" r="2.2" fill="#334155"/><ellipse cx="25" cy="27" rx="3" ry="3.5" fill="#cbd5e1"/></svg>
+            </div>
+            <div id="rig-p1" class="fighter-rig"></div>
+          </div>
+
+          <div id="fighter-p2" class="fighter-slot right-side">
+            <div id="comic-p2" class="comic-word">BONK!</div>
+            <div class="ko-ghost" aria-hidden="true">
+              <svg viewBox="0 0 50 50"><path d="M12 38 L12 22 A13 13 0 0 1 38 22 L38 38 L32 33 L25 39 L18 33 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/><circle cx="20" cy="21" r="2.2" fill="#334155"/><circle cx="30" cy="21" r="2.2" fill="#334155"/><ellipse cx="25" cy="27" rx="3" ry="3.5" fill="#cbd5e1"/></svg>
+            </div>
+            <div id="rig-p2" class="fighter-rig"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Control Deck -->
+      <div id="control-deck" class="control-deck"></div>
+    </section>
+  </div>
+
+  <!-- ==================== 3. K.O. VICTORY MODAL ==================== -->
+  <div id="victory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="ko-banner">💥 KNOCKOUT! K.O.!</div>
+      <h2 id="modal-winner-title" class="modal-title">Player 1 Wins!</h2>
+
+      <div class="modal-portraits">
+        <div class="portrait-box">
+          <div id="modal-win-portrait" class="portrait-circle"></div>
+          <span id="modal-win-name">Winner</span>
+          <span style="font-size:11px; color:#16a34a;">🏆 Champion</span>
+        </div>
+        <div class="portrait-box">
+          <div id="modal-lose-portrait" class="portrait-circle loser"></div>
+          <span id="modal-lose-name">Defeated</span>
+          <span style="font-size:11px; color:#dc2626;">💀 K.O.'d</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-label">Beats Landed</span>
+          <span id="stat-beats" class="stat-val">10 - 2</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Accuracy</span>
+          <span id="stat-acc" class="stat-val">91%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Avg Response</span>
+          <span id="stat-avg" class="stat-val">1.85s</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Fastest Bonk</span>
+          <span id="stat-fast" class="stat-val">0.94s</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-rematch" type="button" class="btn-rematch">🔁 Rematch</button>
+        <button id="btn-modal-settings" type="button" class="btn-settings">⚙ Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== 1. WEB AUDIO CARTOON SFX ENGINE ==================== */
+      const SFX = {
+        ctx: null,
+        muted: false,
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        click() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(520, ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.05);
+          g.gain.setValueAtTime(0.12, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.065);
+        },
+        bonk() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          // 1. Toy hammer thump
+          const o1 = ctx.createOscillator();
+          const g1 = ctx.createGain();
+          o1.type = "sine";
+          o1.frequency.setValueAtTime(240, now);
+          o1.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+          g1.gain.setValueAtTime(0.35, now);
+          g1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          o1.connect(g1); g1.connect(ctx.destination);
+          o1.start(now); o1.stop(now + 0.17);
+
+          // 2. Comedic OUCH boing
+          const o2 = ctx.createOscillator();
+          const g2 = ctx.createGain();
+          o2.type = "sawtooth";
+          o2.frequency.setValueAtTime(280, now + 0.06);
+          o2.frequency.exponentialRampToValueAtTime(620, now + 0.16);
+          o2.frequency.exponentialRampToValueAtTime(190, now + 0.32);
+          g2.gain.setValueAtTime(0.14, now + 0.06);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          o2.connect(g2); g2.connect(ctx.destination);
+          o2.start(now + 0.06); o2.stop(now + 0.35);
+        },
+        wrong() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(180, now);
+          o.frequency.linearRampToValueAtTime(120, now + 0.22);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.25);
+        },
+        tick() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(880, now);
+          g.gain.setValueAtTime(0.06, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.045);
+        },
+        koFanfare() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const now = ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "triangle";
+            const t = now + idx * 0.11;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.2, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + 0.34);
+          });
+        }
+      };
+
+      /* ==================== 2. APP STATE ==================== */
+      const STORAGE_KEYS = {
+        p1Photo: "maths_r_p1_photo",
+        p2Photo: "maths_r_p2_photo"
+      };
+
+      const state = {
+        mode: "1p",              // "1p" | "2p"
+        p1Name: "Player 1",
+        p2Name: "Robo-Math",
+        p1Photo: localStorage.getItem(STORAGE_KEYS.p1Photo) || null,
+        p2Photo: localStorage.getItem(STORAGE_KEYS.p2Photo) || null,
+        cpuPreset: "robo",       // "robo" | "boss" | "rival"
+        cpuSpeed: "normal",      // "easy" | "normal" | "hard"
+        ops: { add: true, sub: true, mul: true, div: false },
+        addMin: 1,
+        addMax: 20,
+        allowNeg: false,
+        mulMin: 1,
+        mulMax: 12,
+        timeLimit: 10,
+        maxHits: 10,
+        inputMode: "choice",     // "choice" | "numpad"
+
+        // Live match state
+        inMatch: false,
+        roundActive: false,
+        p1HitsLanded: 0,
+        p2HitsLanded: 0,
+        currentQ: null,          // { text, answer, choices }
+        questionStartTs: 0,
+        timerRaf: null,
+        lastTickSec: -1,
+        cpuTimer: null,
+        nextRoundTimer: null,
+        p1LockedUntil: 0,
+        p2LockedUntil: 0,
+        p1NumpadVal: "",
+        p2NumpadVal: "",
+
+        // Stats
+        stats: {
+          attempts: 0,
+          correct: 0,
+          responseTimes: []
+        }
+      };
+
+      const COMIC_WORDS = ["BONK!", "OUCH!", "POW!", "WHACK!", "ARGH!", "BONKED!"];
+
+      /* ==================== 3. DOM REFERENCES ==================== */
+      const $ = (id) => document.getElementById(id);
+      const dom = {
+        setupScreen: $("setup-screen"),
+        arenaScreen: $("arena-screen"),
+        btnBackSetup: $("btn-back-setup"),
+        btnSound: $("btn-sound"),
+        mode1p: $("mode-1p"),
+        mode2p: $("mode-2p"),
+        p1Name: $("p1-name"),
+        p2Name: $("p2-name"),
+        p2SetupBadge: $("p2-setup-badge"),
+        previewP1: $("preview-p1"),
+        previewP2: $("preview-p2"),
+        p1PhotoInput: $("p1-photo-input"),
+        p2PhotoInput: $("p2-photo-input"),
+        p1PhotoRemove: $("p1-photo-remove"),
+        p2PhotoRemove: $("p2-photo-remove"),
+        cpuOptions: $("cpu-options"),
+        cpuAvatarPreset: $("cpu-avatar-preset"),
+        cpuSpeed: $("cpu-speed"),
+        opAdd: $("op-add"),
+        opSub: $("op-sub"),
+        opMul: $("op-mul"),
+        opDiv: $("op-div"),
+        addMin: $("add-min"),
+        addMax: $("add-max"),
+        allowNeg: $("allow-neg"),
+        mulMin: $("mul-min"),
+        mulMax: $("mul-max"),
+        timeLimit: $("time-limit"),
+        maxHits: $("max-hits"),
+        inputMode: $("input-mode"),
+        btnStart: $("btn-start"),
+
+        hudP1Name: $("hud-p1-name"),
+        hudP2Name: $("hud-p2-name"),
+        hudP1Hits: $("hud-p1-hits"),
+        hudP2Hits: $("hud-p2-hits"),
+        hudP1Hp: $("hud-p1-hp"),
+        hudP2Hp: $("hud-p2-hp"),
+        questionText: $("question-text"),
+        timerFill: $("timer-fill"),
+        roundFeedback: $("round-feedback"),
+        fighterP1: $("fighter-p1"),
+        fighterP2: $("fighter-p2"),
+        rigP1: $("rig-p1"),
+        rigP2: $("rig-p2"),
+        comicP1: $("comic-p1"),
+        comicP2: $("comic-p2"),
+        controlDeck: $("control-deck"),
+
+        victoryModal: $("victory-modal"),
+        modalWinnerTitle: $("modal-winner-title"),
+        modalWinPortrait: $("modal-win-portrait"),
+        modalLosePortrait: $("modal-lose-portrait"),
+        modalWinName: $("modal-win-name"),
+        modalLoseName: $("modal-lose-name"),
+        statBeats: $("stat-beats"),
+        statAcc: $("stat-acc"),
+        statAvg: $("stat-avg"),
+        statFast: $("stat-fast"),
+        btnRematch: $("btn-rematch"),
+        btnModalSettings: $("btn-modal-settings"),
+        toast: $("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 2000);
+      }
+
+      /* ==================== 4. PHOTO UPLOAD & CANVAS CROP ==================== */
+      function handlePhotoUpload(file, side) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const size = 240;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+
+            if (side === "p1") {
+              state.p1Photo = dataUrl;
+              try { localStorage.setItem(STORAGE_KEYS.p1Photo, dataUrl); } catch (e) {}
+            } else {
+              state.p2Photo = dataUrl;
+              try { localStorage.setItem(STORAGE_KEYS.p2Photo, dataUrl); } catch (e) {}
+            }
+            renderSetupPreviews();
+            showToast("Photo uploaded! Ready to battle!");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ==================== 5. EXPRESSIVE CARTOON FIGHTER RIG SVG ==================== */
+      function buildDefaultFaceSvg(side, cpuPreset) {
+        if (side === "p1") {
+          // Cheerful girl with bow headpiece (matches Maths_R logo)
+          return `
+            <circle cx="70" cy="52" r="28" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
+            <path d="M43 46 Q56 20 70 25 Q84 20 97 46 Q83 32 70 36 Q57 32 43 46 Z" fill="#1e293b"/>
+            <rect x="52" y="8" width="36" height="20" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+            <path d="M70 18 L59 11 M70 18 L81 11 M70 18 L61 25 M70 18 L79 25" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="70" cy="18" r="3.5" fill="#ef4444"/>
+            <circle cx="60" cy="52" r="3" fill="#1e293b"/>
+            <circle cx="80" cy="52" r="3" fill="#1e293b"/>
+            <path d="M62 63 Q70 70 78 63" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="53" cy="59" r="3.5" fill="#fca5a5" opacity="0.7"/>
+            <circle cx="87" cy="59" r="3.5" fill="#fca5a5" opacity="0.7"/>
+          `;
+        }
+        if (state.mode === "1p" && cpuPreset === "robo") {
+          return `
+            <rect x="42" y="24" width="56" height="52" rx="14" fill="#cbd5e1" stroke="#1e293b" stroke-width="3.5"/>
+            <line x1="70" y1="24" x2="70" y2="12" stroke="#1e293b" stroke-width="3.5"/>
+            <circle cx="70" cy="10" r="5" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
+            <rect x="50" y="38" width="40" height="16" rx="6" fill="#0f172a"/>
+            <circle cx="61" cy="46" r="4" fill="#38bdf8"/>
+            <circle cx="79" cy="46" r="4" fill="#38bdf8"/>
+            <rect x="56" y="61" width="28" height="6" rx="3" fill="#475569"/>
+          `;
+        }
+        if (state.mode === "1p" && cpuPreset === "boss") {
+          return `
+            <circle cx="70" cy="52" r="28" fill="#fed7aa" stroke="#1e293b" stroke-width="3.5"/>
+            <path d="M44 42 Q70 18 96 42" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+            <line x1="54" y1="45" x2="66" y2="50" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="86" y1="45" x2="74" y2="50" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="60" cy="54" r="3" fill="#1e293b"/>
+            <circle cx="80" cy="54" r="3" fill="#1e293b"/>
+            <path d="M60 68 Q70 61 80 68" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          `;
+        }
+        // Cheeky Rival / Player 2 default
+        return `
+          <circle cx="70" cy="52" r="28" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
+          <path d="M43 46 Q55 20 70 26 Q85 20 97 46 Q84 34 70 37 Q56 34 43 46 Z" fill="#7c2d12"/>
+          <circle cx="60" cy="52" r="3" fill="#1e293b"/>
+          <circle cx="80" cy="52" r="3" fill="#1e293b"/>
+          <path d="M61 63 Q70 69 79 62" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M72 65 Q76 72 79 65" fill="#ef4444" stroke="#1e293b" stroke-width="1.5"/>
+        `;
+      }
+
+      function buildFighterSvg(side, photoUrl, hitsTaken, maxHits) {
+        const isP1 = side === "p1";
+        const clipId = `clip-${side}-${Math.random().toString(36).slice(2, 7)}`;
+        const dmgRatio = maxHits > 0 ? hitsTaken / maxHits : 0;
+
+        // Progressive damage stages (1-3: small bump, 4-6: bigger bump + bandaid + sweat, 7-9: huge bump + dizzy stars)
+        const showSmallBump = hitsTaken >= 1 && dmgRatio < 0.4;
+        const showMedBump = dmgRatio >= 0.4 && dmgRatio < 0.7;
+        const showHugeBump = dmgRatio >= 0.7;
+        const showBandaid = dmgRatio >= 0.4;
+        const showDizzy = dmgRatio >= 0.7;
+
+        const bodyColor = isP1 ? "#3b82f6" : "#ef4444";
+        const hammerColor = isP1 ? "#ef4444" : "#f59e0b";
+        const hammerPivot = isP1 ? "94px 96px" : "46px 96px";
+
+        const headContent = photoUrl
+          ? `
+            <defs>
+              <clipPath id="${clipId}">
+                <circle cx="70" cy="52" r="29" />
+              </clipPath>
+            </defs>
+            <circle cx="70" cy="52" r="30.5" fill="#ffffff" stroke="${isP1 ? '#2563eb' : '#dc2626'}" stroke-width="4"/>
+            <image href="${photoUrl}" x="41" y="23" width="58" height="58" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice"/>
+          `
+          : buildDefaultFaceSvg(side, state.cpuPreset);
+
+        const bodySvg = isP1
+          ? `
+            <!-- P1 Dress with bold R -->
+            <path d="M55 82 L85 82 L97 132 L43 132 Z" fill="${bodyColor}" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+            <text x="70" y="120" text-anchor="middle" font-size="27" font-weight="900" fill="#fef08a" stroke="#1e3a8a" stroke-width="1">R</text>
+          `
+          : `
+            <!-- P2 / CPU Tunic -->
+            <rect x="52" y="82" width="36" height="48" rx="12" fill="${bodyColor}" stroke="#1e293b" stroke-width="3.5"/>
+            <circle cx="70" cy="106" r="10" fill="#fef08a" stroke="#991b1b" stroke-width="2"/>
+            <text x="70" y="111" text-anchor="middle" font-size="13" font-weight="900" fill="#991b1b">${state.mode === '1p' ? 'AI' : 'P2'}</text>
+          `;
+
+        const hammerArmSvg = isP1
+          ? `
+            <g class="hammer-arm" style="transform-origin: ${hammerPivot};">
+              <line x1="84" y1="96" x2="112" y2="82" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="112" y1="88" x2="118" y2="38" stroke="#92400e" stroke-width="5.5" stroke-linecap="round"/>
+              <rect x="97" y="22" width="40" height="22" rx="8" fill="${hammerColor}" stroke="#1e293b" stroke-width="3" transform="rotate(10 117 33)"/>
+              <rect x="102" y="26" width="7" height="14" rx="2" fill="#fef08a" transform="rotate(10 117 33)"/>
+              <rect x="125" y="26" width="7" height="14" rx="2" fill="#fef08a" transform="rotate(10 117 33)"/>
+            </g>
+          `
+          : `
+            <g class="hammer-arm" style="transform-origin: ${hammerPivot};">
+              <line x1="56" y1="96" x2="28" y2="82" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="28" y1="88" x2="22" y2="38" stroke="#92400e" stroke-width="5.5" stroke-linecap="round"/>
+              <rect x="3" y="22" width="40" height="22" rx="8" fill="${hammerColor}" stroke="#1e293b" stroke-width="3" transform="rotate(-10 23 33)"/>
+              <rect x="8" y="26" width="7" height="14" rx="2" fill="#fef08a" transform="rotate(-10 23 33)"/>
+              <rect x="31" y="26" width="7" height="14" rx="2" fill="#fef08a" transform="rotate(-10 23 33)"/>
+            </g>
+          `;
+
+        return `
+          <svg viewBox="0 0 140 155" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground shadow -->
+            <ellipse cx="70" cy="147" rx="34" ry="7" fill="rgba(15,23,42,0.18)"/>
+            <!-- Legs -->
+            <line x1="58" y1="130" x2="54" y2="146" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="82" y1="130" x2="86" y2="146" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Body -->
+            ${bodySvg}
+            <!-- Off-hand -->
+            <line x1="${isP1 ? 52 : 88}" y1="96" x2="${isP1 ? 34 : 106}" y2="108" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Hammer Arm -->
+            ${hammerArmSvg}
+
+            <!-- Head Group (turns grayscale on K.O.) -->
+            <g class="head-group">
+              <!-- Progressive Head Bump -->
+              ${showSmallBump ? `<path d="M62 24 Q70 8 78 24 Z" fill="#f87171" stroke="#991b1b" stroke-width="2.5"/>` : ""}
+              ${showMedBump ? `<path d="M58 25 Q70 -2 82 25 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><ellipse cx="70" cy="14" rx="3" ry="5" fill="#fca5a5"/>` : ""}
+              ${showHugeBump ? `<path d="M55 25 Q70 -14 85 25 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3.2"/><ellipse cx="70" cy="10" rx="4" ry="7" fill="#fca5a5"/>` : ""}
+
+              ${headContent}
+
+              <!-- Red Impact Flash Overlay -->
+              <circle class="hit-flash" cx="70" cy="52" r="30" fill="#ef4444" opacity="0"/>
+
+              <!-- Comic Band-aid (4+ hits) -->
+              ${showBandaid ? `
+                <g transform="translate(74, 54) rotate(-18)">
+                  <rect x="0" y="0" width="20" height="8" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                  <rect x="7" y="1" width="6" height="6" fill="#fef3c7"/>
+                </g>
+              ` : ""}
+
+              <!-- Immediate Hit Pain Burst (tears, wince marks, sweat) -->
+              <g class="pain-burst" opacity="0">
+                <!-- Flying tears -->
+                <path d="M40 50 Q28 46 24 54 Q30 58 40 54 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <path d="M100 50 Q112 46 116 54 Q110 58 100 54 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                <!-- Painful > < overlay -->
+                <path d="M52 46 L60 51 L52 56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M52 46 L60 51 L52 56" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M88 46 L80 51 L88 56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M88 46 L80 51 L88 56" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Dizzy Spinning Stars (7+ hits) -->
+              ${showDizzy ? `
+                <g class="dizzy-halo">
+                  <text x="44" y="18" font-size="14">⭐</text>
+                  <text x="86" y="18" font-size="14">💫</text>
+                </g>
+              ` : ""}
+            </g>
+
+            <!-- K.O. X-Eyes Overlay (visible at 10 beats) -->
+            <g class="ko-overlay" opacity="0">
+              <line x1="53" y1="45" x2="65" y2="57" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="65" y1="45" x2="53" y2="57" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="53" y1="45" x2="65" y2="57" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>
+              <line x1="65" y1="45" x2="53" y2="57" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>
+
+              <line x1="75" y1="45" x2="87" y2="57" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="87" y1="45" x2="75" y2="57" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="75" y1="45" x2="87" y2="57" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>
+              <line x1="87" y1="45" x2="75" y2="57" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderSetupPreviews() {
+        dom.previewP1.innerHTML = buildFighterSvg("p1", state.p1Photo, 0, state.maxHits);
+        dom.previewP2.innerHTML = buildFighterSvg("p2", state.p2Photo, 0, state.maxHits);
+        dom.p1PhotoRemove.classList.toggle("hidden", !state.p1Photo);
+        dom.p2PhotoRemove.classList.toggle("hidden", !state.p2Photo);
+      }
+
+      /* ==================== 6. MATH QUESTION GENERATOR ==================== */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateQuestion() {
+        const activeOps = [];
+        if (state.ops.add) activeOps.push("add");
+        if (state.ops.sub) activeOps.push("sub");
+        if (state.ops.mul) activeOps.push("mul");
+        if (state.ops.div) activeOps.push("div");
+        const op = activeOps[Math.floor(Math.random() * activeOps.length)] || "add";
+
+        let a, b, answer, text;
+        const addMin = Math.min(state.addMin, state.addMax);
+        const addMax = Math.max(state.addMin, state.addMax);
+        const mulMin = Math.max(1, Math.min(state.mulMin, state.mulMax));
+        const mulMax = Math.max(1, Math.max(state.mulMin, state.mulMax));
+
+        if (op === "add") {
+          a = randInt(addMin, addMax);
+          b = randInt(addMin, addMax);
+          answer = a + b;
+          text = `${a} + ${b} = ?`;
+        } else if (op === "sub") {
+          a = randInt(addMin, addMax);
+          b = randInt(addMin, addMax);
+          if (!state.allowNeg && a < b) {
+            const tmp = a; a = b; b = tmp;
+          }
+          answer = a - b;
+          text = `${a} − ${b} = ?`;
+        } else if (op === "mul") {
+          a = randInt(mulMin, mulMax);
+          b = randInt(mulMin, mulMax);
+          answer = a * b;
+          text = `${a} × ${b} = ?`;
+        } else {
+          // Exact whole-number division
+          b = randInt(mulMin, mulMax);
+          const q = randInt(mulMin, mulMax);
+          a = b * q;
+          answer = q;
+          text = `${a} ÷ ${b} = ?`;
+        }
+
+        // Build 4 smart close distractors
+        const choicesSet = new Set([answer]);
+        const offsets = [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10, b || 2, -(b || 2)];
+        let guard = 0;
+        while (choicesSet.size < 4 && guard < 60) {
+          guard++;
+          const delta = offsets[Math.floor(Math.random() * offsets.length)];
+          const cand = answer + delta;
+          if (!state.allowNeg && cand < 0) continue;
+          if (cand !== answer) choicesSet.add(cand);
+        }
+        while (choicesSet.size < 4) {
+          choicesSet.add(answer + choicesSet.size + 1);
+        }
+
+        const choices = Array.from(choicesSet).sort(() => Math.random() - 0.5);
+        return { text, answer, choices };
+      }
+
+      /* ==================== 7. ARENA RENDERING & HUD ==================== */
+      function renderHud() {
+        dom.hudP1Name.textContent = state.p1Name;
+        dom.hudP2Name.textContent = state.p2Name;
+        dom.hudP1Hits.textContent = `Hits: ${state.p1HitsLanded}/${state.maxHits}`;
+        dom.hudP2Hits.textContent = `Hits: ${state.p2HitsLanded}/${state.maxHits}`;
+
+        const p1HpLeft = Math.max(0, state.maxHits - state.p2HitsLanded);
+        const p2HpLeft = Math.max(0, state.maxHits - state.p1HitsLanded);
+
+        let p1Segs = "";
+        let p2Segs = "";
+        for (let i = 0; i < state.maxHits; i++) {
+          p1Segs += `<div class="hp-seg ${i < p1HpLeft ? 'filled-p1' : ''}"></div>`;
+          p2Segs += `<div class="hp-seg ${i < p2HpLeft ? 'filled-p2' : ''}"></div>`;
+        }
+        dom.hudP1Hp.innerHTML = p1Segs;
+        dom.hudP2Hp.innerHTML = p2Segs;
+      }
+
+      function renderFighters() {
+        dom.rigP1.innerHTML = buildFighterSvg("p1", state.p1Photo, state.p2HitsLanded, state.maxHits);
+        dom.rigP2.innerHTML = buildFighterSvg("p2", state.p2Photo, state.p1HitsLanded, state.maxHits);
+      }
+
+      function buildPlayerPadHtml(side) {
+        const isP1 = side === "p1";
+        const name = isP1 ? state.p1Name : state.p2Name;
+        const padClass = isP1 ? "p1-pad" : "p2-pad";
+        const keyHint = state.mode === "2p"
+          ? (state.inputMode === "choice" ? (isP1 ? "Keys: Q W A S" : "Keys: I O K L") : "Tap Digits")
+          : (state.inputMode === "choice" ? "Keys: 1 2 3 4" : "Type & Enter");
+
+        if (state.inputMode === "choice") {
+          const btns = state.currentQ.choices.map((val, idx) =>
+            `<button type="button" class="choice-btn" data-side="${side}" data-idx="${idx}" data-val="${val}">${val}</button>`
+          ).join("");
+          return `
+            <div id="pad-${side}" class="player-pad ${padClass}">
+              <div class="pad-header">
+                <span>${name}</span>
+                <span class="key-hint">${keyHint}</span>
+              </div>
+              <div class="choice-grid">${btns}</div>
+              <div id="lock-${side}" class="pad-lock-overlay hidden">😵 Wrong! Locked...</div>
+            </div>
+          `;
+        }
+
+        // Numpad Mode
+        const digits = [7, 8, 9, 4, 5, 6, 1, 2, 3];
+        const digitBtns = digits.map((d) =>
+          `<button type="button" class="num-btn" data-side="${side}" data-num="${d}">${d}</button>`
+        ).join("");
+        return `
+          <div id="pad-${side}" class="player-pad ${padClass}">
+            <div class="pad-header">
+              <span>${name}</span>
+              <span class="key-hint">${keyHint}</span>
+            </div>
+            <div id="num-disp-${side}" class="numpad-display">?</div>
+            <div class="numpad-grid">
+              ${digitBtns}
+              <button type="button" class="num-btn clear-btn" data-side="${side}" data-action="clear">CLR</button>
+              <button type="button" class="num-btn" data-side="${side}" data-num="0">0</button>
+              <button type="button" class="num-btn neg-btn" data-side="${side}" data-action="neg">±</button>
+              <button type="button" class="num-btn submit-btn" data-side="${side}" data-action="submit">🔨 BONK!</button>
+            </div>
+            <div id="lock-${side}" class="pad-lock-overlay hidden">😵 Wrong! Locked...</div>
+          </div>
+        `;
+      }
+
+      function renderControlDeck() {
+        dom.controlDeck.classList.toggle("two-player", state.mode === "2p");
+        if (state.mode === "1p") {
+          dom.controlDeck.innerHTML = buildPlayerPadHtml("p1");
+        } else {
+          dom.controlDeck.innerHTML = buildPlayerPadHtml("p1") + buildPlayerPadHtml("p2");
+        }
+        state.p1NumpadVal = "";
+        state.p2NumpadVal = "";
+      }
+
+      /* ==================== 8. BATTLE LOOP & ANIMATIONS ==================== */
+      function clearTimers() {
+        if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
+        if (state.cpuTimer) clearTimeout(state.cpuTimer);
+        if (state.nextRoundTimer) clearTimeout(state.nextRoundTimer);
+        state.timerRaf = null;
+        state.cpuTimer = null;
+        state.nextRoundTimer = null;
+      }
+
+      function showRoundFeedback(text) {
+        dom.roundFeedback.textContent = text;
+        dom.roundFeedback.classList.add("show");
+        setTimeout(() => dom.roundFeedback.classList.remove("show"), 1050);
+      }
+
+      function triggerBonkAnimation(attackerSide) {
+        const attackerEl = attackerSide === "p1" ? dom.fighterP1 : dom.fighterP2;
+        const victimEl = attackerSide === "p1" ? dom.fighterP2 : dom.fighterP1;
+        const comicEl = attackerSide === "p1" ? dom.comicP2 : dom.comicP1;
+
+        const attackClass = attackerSide === "p1" ? "attacking-right" : "attacking-left";
+        attackerEl.classList.remove(attackClass);
+        victimEl.classList.remove("is-hit");
+        comicEl.classList.remove("pop");
+        void attackerEl.offsetWidth;
+
+        attackerEl.classList.add(attackClass);
+        setTimeout(() => {
+          SFX.bonk();
+          renderFighters(); // Update progressive bump/bandaid/stars immediately on impact
+          victimEl.classList.add("is-hit");
+          comicEl.textContent = COMIC_WORDS[Math.floor(Math.random() * COMIC_WORDS.length)];
+          comicEl.classList.add("pop");
+        }, 170);
+
+        setTimeout(() => {
+          attackerEl.classList.remove(attackClass);
+          victimEl.classList.remove("is-hit");
+        }, 680);
+      }
+
+      function startMatch() {
+        // Read latest settings
+        state.p1Name = dom.p1Name.value.trim() || "Player 1";
+        state.p2Name = dom.p2Name.value.trim() || (state.mode === "1p" ? "Robo-Math" : "Player 2");
+        state.ops = {
+          add: dom.opAdd.checked,
+          sub: dom.opSub.checked,
+          mul: dom.opMul.checked,
+          div: dom.opDiv.checked
+        };
+        if (!state.ops.add && !state.ops.sub && !state.ops.mul && !state.ops.div) {
+          showToast("Please select at least 1 math operation!");
+          return;
+        }
+        state.addMin = Math.max(0, Math.min(999, parseInt(dom.addMin.value, 10) || 0));
+        state.addMax = Math.max(1, Math.min(999, parseInt(dom.addMax.value, 10) || 20));
+        state.allowNeg = dom.allowNeg.checked;
+        state.mulMin = Math.max(1, Math.min(50, parseInt(dom.mulMin.value, 10) || 1));
+        state.mulMax = Math.max(1, Math.min(50, parseInt(dom.mulMax.value, 10) || 12));
+        state.timeLimit = parseInt(dom.timeLimit.value, 10) || 10;
+        state.maxHits = parseInt(dom.maxHits.value, 10) || 10;
+        state.inputMode = dom.inputMode.value;
+
+        state.inMatch = true;
+        state.p1HitsLanded = 0;
+        state.p2HitsLanded = 0;
+        state.stats = { attempts: 0, correct: 0, responseTimes: [] };
+
+        dom.fighterP1.classList.remove("is-ko", "is-hit", "attacking-right");
+        dom.fighterP2.classList.remove("is-ko", "is-hit", "attacking-left");
+        dom.victoryModal.classList.add("hidden");
+        dom.setupScreen.classList.add("hidden");
+        dom.arenaScreen.classList.remove("hidden");
+        dom.btnBackSetup.classList.remove("hidden");
+
+        renderHud();
+        renderFighters();
+        nextRound();
+      }
+
+      function nextRound() {
+        clearTimers();
+        if (!state.inMatch) return;
+
+        state.currentQ = generateQuestion();
+        dom.questionText.textContent = state.currentQ.text;
+        state.p1LockedUntil = 0;
+        state.p2LockedUntil = 0;
+        state.roundActive = true;
+        state.questionStartTs = performance.now();
+        state.lastTickSec = -1;
+
+        renderControlDeck();
+
+        // Start visual countdown timer
+        const totalMs = state.timeLimit * 1000;
+        function tickTimer(now) {
+          if (!state.roundActive) return;
+          const elapsed = now - state.questionStartTs;
+          const remain = Math.max(0, totalMs - elapsed);
+          const pct = (remain / totalMs) * 100;
+          dom.timerFill.style.width = pct + "%";
+          dom.timerFill.classList.toggle("warn", pct <= 45 && pct > 22);
+          dom.timerFill.classList.toggle("danger", pct <= 22);
+
+          const secLeft = Math.ceil(remain / 1000);
+          if (secLeft <= 3 && secLeft > 0 && secLeft !== state.lastTickSec) {
+            state.lastTickSec = secLeft;
+            SFX.tick();
+          }
+
+          if (remain <= 0) {
+            handleTimeout();
+            return;
+          }
+          state.timerRaf = requestAnimationFrame(tickTimer);
+        }
+        state.timerRaf = requestAnimationFrame(tickTimer);
+
+        // In 1P mode, schedule optional CPU strike if AI speed is Hard/Normal?
+        // Per rules: Player answers within given time -> beats CPU; wrong or time out -> CPU strikes back.
+        // We also let CPU strike early on Hard/Normal only if time runs out, keeping the timer fair & clear!
+        if (state.mode === "1p") {
+          const factor = state.cpuSpeed === "easy" ? 1.0 : state.cpuSpeed === "normal" ? 0.92 : 0.72;
+          if (factor < 1.0) {
+            const cpuDelay = Math.max(1800, totalMs * factor * (0.85 + Math.random() * 0.25));
+            if (cpuDelay < totalMs) {
+              state.cpuTimer = setTimeout(() => {
+                if (!state.roundActive) return;
+                resolveHit("p2", `${state.p2Name} struck first! → BONK!`);
+              }, cpuDelay);
+            }
+          }
+        }
+      }
+
+      function handleTimeout() {
+        if (!state.roundActive) return;
+        state.roundActive = false;
+        clearTimers();
+        if (state.mode === "1p") {
+          resolveHit("p2", `⏰ Time's up! Ans: ${state.currentQ.answer}`);
+        } else {
+          SFX.wrong();
+          showRoundFeedback(`⏰ Time's up! Ans: ${state.currentQ.answer}`);
+          state.nextRoundTimer = setTimeout(nextRound, 1100);
+        }
+      }
+
+      function resolveHit(attackerSide, message) {
+        state.roundActive = false;
+        clearTimers();
+
+        if (attackerSide === "p1") {
+          state.p1HitsLanded++;
+        } else {
+          state.p2HitsLanded++;
+        }
+
+        renderHud();
+        showRoundFeedback(message);
+        triggerBonkAnimation(attackerSide);
+
+        // Check for K.O.
+        if (state.p1HitsLanded >= state.maxHits || state.p2HitsLanded >= state.maxHits) {
+          const winner = state.p1HitsLanded >= state.maxHits ? "p1" : "p2";
+          const loserEl = winner === "p1" ? dom.fighterP2 : dom.fighterP1;
+          setTimeout(() => {
+            loserEl.classList.add("is-ko");
+            SFX.koFanfare();
+          }, 420);
+          setTimeout(() => showVictoryModal(winner), 1500);
+        } else {
+          state.nextRoundTimer = setTimeout(nextRound, 950);
+        }
+      }
+
+      function submitAnswer(side, val, btnEl) {
+        if (!state.roundActive) return;
+        const now = performance.now();
+        if (side === "p1" && now < state.p1LockedUntil) return;
+        if (side === "p2" && now < state.p2LockedUntil) return;
+
+        const numVal = parseInt(val, 10);
+        if (isNaN(numVal)) return;
+
+        state.stats.attempts++;
+        const elapsedSec = ((now - state.questionStartTs) / 1000);
+
+        if (numVal === state.currentQ.answer) {
+          state.stats.correct++;
+          state.stats.responseTimes.push(elapsedSec);
+          if (btnEl) btnEl.classList.add("correct-flash");
+
+          const attackerName = side === "p1" ? state.p1Name : state.p2Name;
+          const msg = state.mode === "2p"
+            ? `⚡ ${attackerName} faster! ${elapsedSec.toFixed(2)}s → BONK!`
+            : `✅ Correct! ${elapsedSec.toFixed(2)}s → BONK!`;
+          resolveHit(side, msg);
+        } else {
+          SFX.wrong();
+          if (btnEl) btnEl.classList.add("wrong-flash");
+
+          if (state.mode === "1p") {
+            resolveHit("p2", `❌ Wrong! Ans: ${state.currentQ.answer} → OUCH!`);
+          } else {
+            // 2P Mode: 1.2s dizzy lock so the other player can steal the beat
+            const lockUntil = now + 1200;
+            if (side === "p1") state.p1LockedUntil = lockUntil;
+            else state.p2LockedUntil = lockUntil;
+
+            const lockEl = $(`lock-${side}`);
+            if (lockEl) lockEl.classList.remove("hidden");
+            setTimeout(() => {
+              if (lockEl) lockEl.classList.add("hidden");
+              if (btnEl) btnEl.classList.remove("wrong-flash");
+            }, 1200);
+          }
+        }
+      }
+
+      function showVictoryModal(winnerSide) {
+        state.inMatch = false;
+        const winName = winnerSide === "p1" ? state.p1Name : state.p2Name;
+        const loseName = winnerSide === "p1" ? state.p2Name : state.p1Name;
+        const winPhoto = winnerSide === "p1" ? state.p1Photo : state.p2Photo;
+        const losePhoto = winnerSide === "p1" ? state.p2Photo : state.p1Photo;
+
+        dom.modalWinnerTitle.textContent = `${winName} Wins!`;
+        dom.modalWinName.textContent = winName;
+        dom.modalLoseName.textContent = loseName;
+
+        dom.modalWinPortrait.innerHTML = winPhoto
+          ? `<img src="${winPhoto}" alt="${winName}" />`
+          : `<span style="font-size:38px;">${winnerSide === 'p1' ? '🎀' : '🤖'}</span>`;
+        dom.modalLosePortrait.innerHTML = losePhoto
+          ? `<img src="${losePhoto}" alt="${loseName}" />`
+          : `<span style="font-size:38px;">😵</span>`;
+
+        dom.statBeats.textContent = `${state.p1HitsLanded} - ${state.p2HitsLanded}`;
+        const acc = state.stats.attempts > 0
+          ? Math.round((state.stats.correct / state.stats.attempts) * 100)
+          : 0;
+        dom.statAcc.textContent = `${acc}%`;
+
+        if (state.stats.responseTimes.length > 0) {
+          const avg = state.stats.responseTimes.reduce((a, b) => a + b, 0) / state.stats.responseTimes.length;
+          const fast = Math.min(...state.stats.responseTimes);
+          dom.statAvg.textContent = `${avg.toFixed(2)}s`;
+          dom.statFast.textContent = `${fast.toFixed(2)}s`;
+        } else {
+          dom.statAvg.textContent = "--";
+          dom.statFast.textContent = "--";
+        }
+
+        dom.victoryModal.classList.remove("hidden");
+      }
+
+      function backToSetup() {
+        clearTimers();
+        state.inMatch = false;
+        state.roundActive = false;
+        dom.victoryModal.classList.add("hidden");
+        dom.arenaScreen.classList.add("hidden");
+        dom.setupScreen.classList.remove("hidden");
+        dom.btnBackSetup.classList.add("hidden");
+        renderSetupPreviews();
+      }
+
+      /* ==================== 9. EVENT LISTENERS ==================== */
+      dom.btnSound.addEventListener("click", () => {
+        SFX.muted = !SFX.muted;
+        dom.btnSound.textContent = SFX.muted ? "🔇 Muted" : "🔊 Sound On";
+        if (!SFX.muted) SFX.click();
+      });
+
+      dom.btnBackSetup.addEventListener("click", () => {
+        SFX.click();
+        backToSetup();
+      });
+
+      function setMode(mode) {
+        SFX.click();
+        state.mode = mode;
+        dom.mode1p.classList.toggle("active", mode === "1p");
+        dom.mode2p.classList.toggle("active", mode === "2p");
+        dom.cpuOptions.classList.toggle("hidden", mode === "2p");
+        dom.p2SetupBadge.textContent = mode === "1p" ? "Computer" : "Player 2";
+        if (mode === "2p" && (dom.p2Name.value === "Robo-Math" || dom.p2Name.value === "Grumpy Boss" || dom.p2Name.value === "Cheeky Rival")) {
+          dom.p2Name.value = "Player 2";
+        } else if (mode === "1p" && dom.p2Name.value === "Player 2") {
+          dom.p2Name.value = "Robo-Math";
+        }
+        renderSetupPreviews();
+      }
+
+      dom.mode1p.addEventListener("click", () => setMode("1p"));
+      dom.mode2p.addEventListener("click", () => setMode("2p"));
+
+      dom.cpuAvatarPreset.addEventListener("change", () => {
+        state.cpuPreset = dom.cpuAvatarPreset.value;
+        const map = { robo: "Robo-Math", boss: "Grumpy Boss", rival: "Cheeky Rival" };
+        dom.p2Name.value = map[state.cpuPreset] || "Robo-Math";
+        renderSetupPreviews();
+      });
+
+      dom.cpuSpeed.addEventListener("change", () => {
+        state.cpuSpeed = dom.cpuSpeed.value;
+      });
+
+      dom.p1PhotoInput.addEventListener("change", (e) => handlePhotoUpload(e.target.files[0], "p1"));
+      dom.p2PhotoInput.addEventListener("change", (e) => handlePhotoUpload(e.target.files[0], "p2"));
+
+      dom.p1PhotoRemove.addEventListener("click", () => {
+        state.p1Photo = null;
+        localStorage.removeItem(STORAGE_KEYS.p1Photo);
+        dom.p1PhotoInput.value = "";
+        renderSetupPreviews();
+      });
+
+      dom.p2PhotoRemove.addEventListener("click", () => {
+        state.p2Photo = null;
+        localStorage.removeItem(STORAGE_KEYS.p2Photo);
+        dom.p2PhotoInput.value = "";
+        renderSetupPreviews();
+      });
+
+      // Difficulty Presets
+      document.querySelectorAll(".pill-btn[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SFX.click();
+          document.querySelectorAll(".pill-btn[data-preset]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = btn.getAttribute("data-preset");
+          if (p === "junior") {
+            dom.addMin.value = 1; dom.addMax.value = 10;
+            dom.mulMin.value = 1; dom.mulMax.value = 5;
+            dom.allowNeg.checked = false;
+          } else if (p === "primary") {
+            dom.addMin.value = 1; dom.addMax.value = 20;
+            dom.mulMin.value = 1; dom.mulMax.value = 12;
+            dom.allowNeg.checked = false;
+          } else if (p === "challenge") {
+            dom.addMin.value = 1; dom.addMax.value = 100;
+            dom.mulMin.value = 2; dom.mulMax.value = 20;
+          }
+        });
+      });
+
+      [dom.addMin, dom.addMax, dom.mulMin, dom.mulMax].forEach((inp) => {
+        inp.addEventListener("input", () => {
+          document.querySelectorAll(".pill-btn[data-preset]").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-preset") === "custom");
+          });
+        });
+      });
+
+      dom.btnStart.addEventListener("click", () => {
+        SFX.click();
+        startMatch();
+      });
+
+      dom.btnRematch.addEventListener("click", () => {
+        SFX.click();
+        startMatch();
+      });
+
+      dom.btnModalSettings.addEventListener("click", () => {
+        SFX.click();
+        backToSetup();
+      });
+
+      // Delegated clicks for Control Deck (Choice + Numpad)
+      dom.controlDeck.addEventListener("click", (e) => {
+        const choiceBtn = e.target.closest(".choice-btn");
+        if (choiceBtn) {
+          const side = choiceBtn.getAttribute("data-side");
+          const val = choiceBtn.getAttribute("data-val");
+          submitAnswer(side, val, choiceBtn);
+          return;
+        }
+
+        const numBtn = e.target.closest(".num-btn");
+        if (numBtn) {
+          const side = numBtn.getAttribute("data-side");
+          const num = numBtn.getAttribute("data-num");
+          const action = numBtn.getAttribute("data-action");
+          const disp = $(`num-disp-${side}`);
+          let cur = side === "p1" ? state.p1NumpadVal : state.p2NumpadVal;
+
+          if (num !== null) {
+            SFX.click();
+            if (cur.length < 5) cur += num;
+          } else if (action === "clear") {
+            SFX.click();
+            cur = "";
+          } else if (action === "neg") {
+            SFX.click();
+            cur = cur.startsWith("-") ? cur.slice(1) : "-" + cur;
+          } else if (action === "submit") {
+            submitAnswer(side, cur, null);
+            cur = "";
+          }
+
+          if (side === "p1") state.p1NumpadVal = cur;
+          else state.p2NumpadVal = cur;
+          if (disp) disp.textContent = cur === "" ? "?" : cur;
+        }
+      });
+
+      // Desktop Keyboard Support
+      window.addEventListener("keydown", (e) => {
+        if (!state.roundActive) return;
+        const k = e.key.toLowerCase();
+
+        if (state.mode === "1p") {
+          if (state.inputMode === "choice" && ["1", "2", "3", "4"].includes(k)) {
+            const idx = parseInt(k, 10) - 1;
+            const btn = dom.controlDeck.querySelector(`.choice-btn[data-side="p1"][data-idx="${idx}"]`);
+            if (btn) btn.click();
+          } else if (state.inputMode === "numpad") {
+            const disp = $("num-disp-p1");
+            if (/^[0-9]$/.test(k) && state.p1NumpadVal.length < 5) {
+              state.p1NumpadVal += k;
+              if (disp) disp.textContent = state.p1NumpadVal;
+            } else if (k === "-") {
+              state.p1NumpadVal = state.p1NumpadVal.startsWith("-") ? state.p1NumpadVal.slice(1) : "-" + state.p1NumpadVal;
+              if (disp) disp.textContent = state.p1NumpadVal || "?";
+            } else if (k === "backspace") {
+              state.p1NumpadVal = state.p1NumpadVal.slice(0, -1);
+              if (disp) disp.textContent = state.p1NumpadVal || "?";
+            } else if (k === "enter" && state.p1NumpadVal !== "") {
+              submitAnswer("p1", state.p1NumpadVal, null);
+              state.p1NumpadVal = "";
+              if (disp) disp.textContent = "?";
+            }
+          }
+        } else if (state.mode === "2p" && state.inputMode === "choice") {
+          const p1Keys = { q: 0, w: 1, a: 2, s: 3 };
+          const p2Keys = { i: 0, o: 1, k: 2, l: 3 };
+          if (k in p1Keys) {
+            const btn = dom.controlDeck.querySelector(`.choice-btn[data-side="p1"][data-idx="${p1Keys[k]}"]`);
+            if (btn) btn.click();
+          } else if (k in p2Keys) {
+            const btn = dom.controlDeck.querySelector(`.choice-btn[data-side="p2"][data-idx="${p2Keys[k]}"]`);
+            if (btn) btn.click();
+          }
+        }
+      });
+
+      /* ==================== 10. INIT ==================== */
+      renderSetupPreviews();
+    })();
+  </script>
+</body>
+</html>
